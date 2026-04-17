@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЧЕК — Рабочий стол</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080D16; --card:#111827; --border:#1F2D3D; --border2:#2A3A4E;
+  --text:#E2E8F0; --muted:#5B7080; --muted2:#94A3B8;
+  --primary:#3B82F6; --primary-d:#2563EB;
+  --success:#10B981; --danger:#EF4444; --warning:#F59E0B;
+  --font:'DM Sans',sans-serif; --mono:'JetBrains Mono',monospace; --brand:'Syne',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(circle at 20% 50%,rgba(59,130,246,.04) 0%,transparent 50%),
+                   radial-gradient(circle at 80% 20%,rgba(16,185,129,.03) 0%,transparent 40%)}
+
+/* Navbar */
+.navbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:100;
+  background:rgba(11,17,27,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:10px}
+.navbar-brand{font-family:var(--brand);font-size:1.25rem;font-weight:800;letter-spacing:.18em;
+  color:#F8FAFC;margin-right:auto;position:relative}
+.navbar-brand::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,var(--primary),transparent)}
+.nav-user{font-size:.8rem;color:var(--muted);padding:4px 10px;border-radius:5px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border)}
+.nav-btn{font-family:var(--font);font-size:.78rem;font-weight:500;background:transparent;
+  border:1px solid var(--border2);border-radius:6px;padding:6px 14px;color:var(--muted2);
+  cursor:pointer;transition:all .15s;text-decoration:none;display:inline-flex;align-items:center}
+.nav-btn:hover{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--muted)}
+
+/* Layout */
+.layout{margin-top:56px;padding:24px;max-width:1400px;margin-left:auto;margin-right:auto;
+  display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
+.left-col{display:flex;flex-direction:column;gap:14px}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.card-head{padding:14px 18px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.card-body{padding:18px}
+
+/* FNS status */
+.nalog-line{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted2);margin-bottom:14px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot.on{background:var(--success);box-shadow:0 0 6px var(--success)}
+.dot.off{background:var(--muted)}
+.nalog-phone{font-family:var(--mono);font-size:.9rem;color:var(--text);margin-bottom:12px}
+
+/* Form */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field-label{display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+
+textarea,input[type=number],input[type=text],input[type=password],input[type=tel]{
+  width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border2);border-radius:7px;
+  padding:10px 13px;color:var(--text);font-size:.88rem;font-family:var(--font);
+  outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none}
+textarea:focus,input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+textarea::placeholder,input::placeholder{color:var(--muted)}
+textarea{resize:vertical;min-height:76px}
+input[type=number]{font-family:var(--mono)}
+
+/* Client type toggle */
+.type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.type-opt{display:none}
+.type-label{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px 8px;border-radius:7px;border:1px solid var(--border2);
+  cursor:pointer;transition:all .15s;text-align:center;gap:2px}
+.type-label:hover{border-color:var(--muted)}
+.type-label .type-name{font-size:.82rem;font-weight:600;color:var(--muted2)}
+.type-label .type-rate{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.type-opt:checked + .type-label{
+  border-color:var(--primary);background:rgba(59,130,246,.08)}
+.type-opt:checked + .type-label .type-name{color:var(--text)}
+.type-opt:checked + .type-label .type-rate{color:var(--primary)}
+
+/* Legal entity extra fields */
+.legal-fields{display:none}
+.legal-fields.visible{display:block}
+.two-col-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+
+/* Tax preview */
+.tax-preview{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);
+  border-radius:7px;padding:9px 13px;margin-bottom:14px}
+.tax-preview-label{font-size:.75rem;color:var(--muted2)}
+.tax-preview-value{font-family:var(--mono);font-size:.88rem;color:var(--primary);font-weight:500}
+.tax-preview-rate{font-size:.7rem;color:var(--muted);margin-left:4px}
+
+/* Buttons */
+.btn{font-family:var(--font);font-size:.83rem;font-weight:600;border-radius:7px;
+  padding:9px 18px;cursor:pointer;border:none;transition:all .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn-block{width:100%}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--primary-d)}
+.btn-primary:disabled{background:var(--border2);color:var(--muted);cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--muted2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:rgba(255,255,255,.04);color:var(--text);border-color:var(--muted)}
+.btn-danger-outline{background:transparent;color:#FCA5A5;border:1px solid rgba(239,68,68,.35);
+  font-size:.75rem;padding:5px 10px;border-radius:6px}
+.btn-danger-outline:hover{background:rgba(239,68,68,.08);border-color:var(--danger)}
+.btn-blue-outline{background:transparent;color:#93C5FD;border:1px solid rgba(59,130,246,.35);
+  font-size:.75rem;padding:5px 10px;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center}
+.btn-blue-outline:hover{background:rgba(59,130,246,.08);border-color:var(--primary)}
+.btn-grey-sm{background:transparent;color:var(--muted);border:1px solid var(--border);
+  font-size:.73rem;padding:4px 9px;border-radius:5px}
+.btn-grey-sm:hover{background:rgba(255,255,255,.04);color:var(--muted2)}
+
+/* Alerts */
+.alert{display:none;border-radius:7px;padding:9px 13px;font-size:.8rem;margin-top:10px}
+.alert-error{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:#FCA5A5}
+.alert-success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);color:#6EE7B7}
+
+/* Tax report card */
+.period-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.preset-btn{font-family:var(--font);font-size:.73rem;padding:4px 10px;border-radius:5px;
+  background:transparent;border:1px solid var(--border2);color:var(--muted2);cursor:pointer;transition:all .15s}
+.preset-btn:hover,.preset-btn.active{background:rgba(59,130,246,.1);border-color:var(--primary);color:var(--primary)}
+.date-range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+input[type=date]{color-scheme:dark;font-family:var(--mono);font-size:.8rem}
+
+.tax-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tax-item{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:8px;padding:12px}
+.tax-item-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.tax-item-sales{font-family:var(--mono);font-size:.88rem;color:var(--text);margin-bottom:3px}
+.tax-item-tax{font-family:var(--mono);font-size:.78rem;color:var(--warning)}
+.tax-item-rate{font-size:.68rem;color:var(--muted);margin-top:2px}
+.tax-total{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);
+  border-radius:8px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.tax-total-label{font-size:.78rem;color:var(--muted2)}
+.tax-total-value{font-family:var(--mono);font-size:1.1rem;font-weight:600;color:var(--warning)}
+.tax-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:16px}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 14px;text-align:left;font-size:.65rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--muted);
+  border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-left:2px solid transparent;transition:background .1s}
+tbody tr.row-approved{border-left-color:var(--success)}
+tbody tr.row-cancelled{border-left-color:var(--danger);opacity:.5}
+tbody tr.row-pending{border-left-color:var(--warning);background:rgba(245,158,11,.02)}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tbody td{padding:10px 14px;font-size:.83rem;color:var(--muted2);
+  border-bottom:1px solid rgba(31,45,61,.6);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+.td-desc{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.row-cancelled .td-desc{text-decoration:line-through;color:var(--muted)}
+.td-amount{font-family:var(--mono);font-size:.82rem;color:var(--text);font-weight:500;white-space:nowrap}
+.td-date{font-size:.75rem;white-space:nowrap;color:var(--muted)}
+.td-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.td-client{white-space:nowrap}
+
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;
+  font-size:.68rem;font-weight:600;white-space:nowrap}
+.badge-approved{background:rgba(16,185,129,.1);color:#34D399;border:1px solid rgba(16,185,129,.2)}
+.badge-cancelled{background:rgba(239,68,68,.1);color:#FCA5A5;border:1px solid rgba(239,68,68,.2);text-decoration:line-through}
+.badge-pending{background:rgba(245,158,11,.1);color:#FCD34D;border:1px solid rgba(245,158,11,.2)}
+.badge-error{background:rgba(239,68,68,.1);color:#FCA5A5;border:1px solid rgba(239,68,68,.2)}
+.badge-indiv{background:rgba(16,185,129,.08);color:#6EE7B7;border:1px solid rgba(16,185,129,.15);font-size:.65rem}
+.badge-legal{background:rgba(245,158,11,.08);color:#FCD34D;border:1px solid rgba(245,158,11,.15);font-size:.65rem}
+
+.annulled-notice{font-size:.7rem;color:var(--muted);font-style:italic;margin-top:2px}
+
+.empty-state{padding:56px 24px;text-align:center;color:var(--muted)}
+.empty-state-title{font-size:.9rem;font-weight:500;margin-bottom:6px;color:var(--muted2)}
+.empty-state-sub{font-size:.78rem}
+
+/* Modals */
+.overlay{display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center}
+.overlay.open{display:flex;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:12px;
+  padding:28px;width:100%;max-width:400px;position:relative;
+  animation:slideUp .18s ease;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+@keyframes slideUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.modal-close{position:absolute;top:14px;right:16px;background:none;border:none;
+  color:var(--muted);font-size:1.2rem;cursor:pointer;padding:2px 6px;border-radius:4px;transition:color .15s}
+.modal-close:hover{color:var(--text)}
+.modal-title{font-size:.95rem;font-weight:600;color:#F8FAFC;margin-bottom:6px}
+.modal-hint{font-size:.78rem;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.modal-step{display:none}.modal-step.active{display:block}
+
+.reason-options{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.reason-opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:8px;
+  cursor:pointer;border:1px solid var(--border2);background:rgba(0,0,0,.2);transition:all .15s}
+.reason-opt:hover{border-color:var(--primary);background:rgba(59,130,246,.06)}
+.reason-opt input[type=radio]{margin-top:2px;accent-color:var(--primary);flex-shrink:0}
+.reason-opt-text{font-size:.85rem;color:var(--text)}
+.reason-opt-sub{font-size:.73rem;color:var(--muted);margin-top:2px}
+
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.sf label{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:3px}
+.sf span{font-size:.85rem;color:var(--text);font-family:var(--mono)}
+.sf.full{grid-column:1/-1}
+.status-uuid{font-size:.72rem;word-break:break-all;color:var(--muted2)}
+.btn-link{background:none;border:none;color:var(--muted);font-family:var(--font);
+  font-size:.8rem;cursor:pointer;padding:8px;display:block;text-align:center;width:100%;transition:color .15s}
+.btn-link:hover{color:var(--muted2)}
+
+/* Templates */
+.tpl-section{margin-bottom:14px}
+.tpl-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tpl-section-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tpl-empty{font-size:.75rem;color:var(--muted);padding:6px 0}
+.tpl-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tpl-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;
+  background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);
+  cursor:pointer;transition:all .15s;max-width:100%}
+.tpl-chip:hover{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.45)}
+.tpl-chip-name{font-size:.78rem;font-weight:500;color:#93C5FD;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.tpl-chip-del{font-size:.85rem;color:rgba(147,197,253,.4);line-height:1;padding:0 2px;
+  background:none;border:none;cursor:pointer;transition:color .12s;flex-shrink:0}
+.tpl-chip-del:hover{color:#FCA5A5}
+.btn-save-tpl{font-family:var(--font);font-size:.75rem;background:transparent;
+  border:none;color:var(--muted);cursor:pointer;padding:6px 0;
+  display:block;text-align:center;width:100%;transition:color .15s;margin-top:6px}
+.btn-save-tpl:hover{color:var(--muted2)}
+
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <span class="navbar-brand">ЧЕК</span>
+  <span class="nav-user" id="nav-username"></span>
+  <a href="/admin" class="nav-btn" id="admin-link" style="display:none">Управление</a>
+  <button class="nav-btn" id="logout-btn">Выйти</button>
+</nav>
+
+<div class="layout">
+<div class="left-col">
+
+  <!-- FNS card -->
+  <div class="card">
+    <div class="card-head"><span class="card-title">Учётная запись ФНС</span></div>
+    <div class="card-body">
+      <div id="nalog-connected" style="display:none">
+        <div class="nalog-line"><span class="dot on"></span><span>Подключено к lknpd.nalog.ru</span></div>
+        <div class="nalog-phone" id="nalog-phone-display"></div>
+        <button class="btn btn-ghost" id="nalog-disconnect-btn" style="font-size:.78rem;padding:6px 14px">Отключить</button>
+      </div>
+      <div id="nalog-disconnected">
+        <div class="nalog-line"><span class="dot off"></span><span>Не подключено к lknpd.nalog.ru</span></div>
+        <button class="btn btn-primary btn-block" id="nalog-connect-btn">Подключить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New sale card -->
+  <div class="card">
+    <div class="card-head"><span class="card-title">Новый чек</span></div>
+    <div class="card-body">
+
+      <!-- Templates -->
+      <div class="tpl-section">
+        <div class="tpl-section-head">
+          <span class="tpl-section-label">Шаблоны</span>
+        </div>
+        <div id="tpl-chips-wrap">
+          <div class="tpl-empty" id="tpl-empty">Нет сохранённых шаблонов</div>
+          <div class="tpl-chips" id="tpl-chips" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Client type -->
+      <div style="margin-bottom:4px">
+        <div class="field-label">Покупатель</div>
+      </div>
+      <div class="type-toggle">
+        <input type="radio" class="type-opt" name="client-type" id="type-indiv" value="INDIVIDUAL" checked>
+        <label class="type-label" for="type-indiv">
+          <span class="type-name">Физлицо</span>
+          <span class="type-rate">4%</span>
+        </label>
+        <input type="radio" class="type-opt" name="client-type" id="type-legal" value="LEGAL_ENTITY">
+        <label class="type-label" for="type-legal">
+          <span class="type-name">Юрлицо / ИП</span>
+          <span class="type-rate">6%</span>
+        </label>
+      </div>
+
+      <!-- Legal entity fields (shown only for юрлицо) -->
+      <div class="legal-fields" id="legal-fields">
+        <div class="two-col-fields">
+          <div class="field" style="margin-bottom:0">
+            <label class="field-label">ИНН организации</label>
+            <input type="text" id="sale-client-inn" placeholder="1234567890" maxlength="12" inputmode="numeric">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-label">Название</label>
+            <input type="text" id="sale-client-name" placeholder="ООО «Компания»">
+          </div>
+        </div>
+        <div style="height:14px"></div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Описание</label>
+        <textarea id="sale-description" rows="3" placeholder="Наименование услуги или товара…"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label">Сумма, руб.</label>
+        <input type="number" id="sale-amount" placeholder="0.00" min="0.01" step="0.01">
+      </div>
+
+      <!-- Tax preview -->
+      <div class="tax-preview" id="tax-preview" style="display:none">
+        <span class="tax-preview-label">Налог к уплате</span>
+        <span>
+          <span class="tax-preview-value" id="tax-preview-value">0 ₽</span>
+          <span class="tax-preview-rate" id="tax-preview-rate">(4%)</span>
+        </span>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="sale-submit" disabled>Выбить чек</button>
+      <button class="btn-save-tpl" id="save-tpl-btn">Сохранить как шаблон</button>
+      <div class="alert alert-error" id="sale-error"></div>
+      <div class="alert alert-success" id="sale-success"></div>
+    </div>
+  </div>
+
+  <!-- Tax report card -->
+  <div class="card">
+    <div class="card-head"><span class="card-title">Расчёт налога</span></div>
+    <div class="card-body">
+      <div class="period-presets">
+        <button class="preset-btn active" data-preset="cur-month">Этот месяц</button>
+        <button class="preset-btn" data-preset="prev-month">Пред. месяц</button>
+        <button class="preset-btn" data-preset="cur-quarter">Квартал</button>
+        <button class="preset-btn" data-preset="cur-year">Год</button>
+      </div>
+      <div class="date-range">
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label">С</label>
+          <input type="date" id="tax-from">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label">По</label>
+          <input type="date" id="tax-to">
+        </div>
+      </div>
+      <div id="tax-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Right: history -->
+<div class="card">
+  <div class="card-head"><span class="card-title">История продаж</span></div>
+  <div class="empty-state" id="sales-empty">
+    <div class="empty-state-title">Продажи отсутствуют</div>
+    <div class="empty-state-sub">Выбейте первый чек с помощью формы слева</div>
+  </div>
+  <div class="table-wrap" id="sales-table-wrap" style="display:none">
+    <table>
+      <thead><tr>
+        <th>Дата</th><th>Описание</th><th>Покупатель</th>
+        <th>Сумма</th><th>Налог</th><th>Статус</th><th>Действия</th>
+      </tr></thead>
+      <tbody id="sales-tbody"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- Modal: Save template -->
+<div class="overlay" id="tpl-modal">
+  <div class="modal" style="max-width:360px">
+    <button class="modal-close" id="tpl-modal-close">&times;</button>
+    <div class="modal-title">Сохранить шаблон</div>
+    <div class="modal-hint">Шаблон запомнит описание, покупателя и ИНН — для быстрого заполнения формы.</div>
+    <div class="field">
+      <label class="field-label">Название шаблона</label>
+      <input type="text" id="tpl-name-input" placeholder="Например: ООО Ромашка" maxlength="80">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" style="flex:1" id="tpl-modal-dismiss">Отмена</button>
+      <button class="btn btn-primary" style="flex:1" id="tpl-save-confirm">Сохранить</button>
+    </div>
+    <div class="alert alert-error" id="tpl-save-error"></div>
+  </div>
+</div>
+
+<!-- Modal: FNS auth -->
+<div class="overlay" id="nalog-modal">
+  <div class="modal">
+    <button class="modal-close" id="nalog-modal-close">&times;</button>
+    <div class="modal-step active" id="step-phone">
+      <div class="modal-title">Подключение к Мой налог</div>
+      <div class="modal-hint">Укажите номер телефона, привязанный к приложению «Мой налог».</div>
+      <div class="field">
+        <label class="field-label">Номер телефона</label>
+        <input type="tel" id="nalog-phone-input" placeholder="+7 900 000 00 00">
+      </div>
+      <button class="btn btn-primary btn-block" id="send-sms-btn">Получить SMS-код</button>
+      <div class="alert alert-error" id="sms-start-error"></div>
+    </div>
+    <div class="modal-step" id="step-code">
+      <div class="modal-title">Код подтверждения</div>
+      <div class="modal-hint">Введите 6-значный код из SMS. Код действует 3 минуты.</div>
+      <div class="field">
+        <label class="field-label">Код из SMS</label>
+        <input type="text" id="sms-code-input" placeholder="000000" maxlength="6" autocomplete="one-time-code"
+          style="font-family:var(--mono);font-size:1.1rem;letter-spacing:.2em;text-align:center">
+      </div>
+      <button class="btn btn-primary btn-block" id="verify-sms-btn">Подтвердить</button>
+      <div class="alert alert-error" id="sms-verify-error"></div>
+      <button class="btn-link" id="back-phone-btn">Назад</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Cancel reason -->
+<div class="overlay" id="cancel-modal">
+  <div class="modal">
+    <button class="modal-close" id="cancel-modal-close">&times;</button>
+    <div class="modal-title">Аннулирование чека</div>
+    <div class="modal-hint">Выберите причину. Действие нельзя отменить.</div>
+    <div class="reason-options">
+      <label class="reason-opt">
+        <input type="radio" name="cancel-reason" value="ERROR" checked>
+        <div><div class="reason-opt-text">Чек сформирован ошибочно</div><div class="reason-opt-sub">Чек выбит по ошибке</div></div>
+      </label>
+      <label class="reason-opt">
+        <input type="radio" name="cancel-reason" value="REFUND">
+        <div><div class="reason-opt-text">Возврат средств</div><div class="reason-opt-sub">Клиент вернул оплату</div></div>
+      </label>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" style="flex:1" id="cancel-modal-dismiss">Отмена</button>
+      <button class="btn btn-danger-outline" style="flex:1;padding:9px 18px;font-size:.83rem;font-weight:600;border-radius:7px;cursor:pointer" id="cancel-confirm-btn">Аннулировать</button>
+    </div>
+    <div class="alert alert-error" id="cancel-error"></div>
+  </div>
+</div>
+
+<!-- Modal: FNS receipt status -->
+<div class="overlay" id="status-modal">
+  <div class="modal" style="max-width:460px">
+    <button class="modal-close" id="status-modal-close">&times;</button>
+    <div class="modal-title">Статус чека в ФНС</div>
+    <div id="status-loading" style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Запрос к lknpd.nalog.ru…</div>
+    <div id="status-content" style="display:none">
+      <div class="status-grid">
+        <div class="sf"><label>Статус</label><span id="st-status"></span></div>
+        <div class="sf"><label>Сумма</label><span id="st-amount"></span></div>
+        <div class="sf"><label>Дата операции</label><span id="st-date"></span></div>
+        <div class="sf"><label>Наименование</label><span id="st-name"></span></div>
+        <div class="sf full"><label>UUID чека</label><span class="status-uuid" id="st-uuid"></span></div>
+      </div>
+    </div>
+    <div class="alert alert-error" id="status-error"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let nalogConnected = false;
+let cancelTargetId = null;
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+const fmtDate = s => { const d=new Date(s); return d.toLocaleDateString('ru-RU')+'\u00a0'+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); };
+const fmtAmt  = n => Number(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+'\u202f₽';
+const fmtTax  = (n, rate) => Math.round(n * rate * 100)/100;
+const esc     = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtPhone= p => { const d=String(p).replace(/\D/g,''); return d.length===11?`+${d[0]}\u00a0(${d.slice(1,4)})\u00a0${d.slice(4,7)}-${d.slice(7,9)}-${d.slice(9,11)}`:`+${p}`; };
+
+function showAlert(id, msg) { $(id).textContent=msg; $(id).style.display=''; }
+function openOverlay(id) { $(id).classList.add('open'); }
+function closeOverlay(id) { $(id).classList.remove('open'); }
+function showStep(id) { document.querySelectorAll('.modal-step').forEach(e=>e.classList.remove('active')); $(id).classList.add('active'); }
+
+function badgeHTML(status) {
+  return {approved:`<span class="badge badge-approved">Одобрен</span>`,
+          cancelled:`<span class="badge badge-cancelled">Аннулирован</span>`,
+          pending:`<span class="badge badge-pending">Ожидание</span>`,
+          error:`<span class="badge badge-error">Ошибка</span>`}[status]||`<span class="badge badge-pending">${esc(status)}</span>`;
+}
+function clientBadge(type) {
+  return type==='LEGAL_ENTITY'
+    ? `<span class="badge badge-legal">Юрлицо</span>`
+    : `<span class="badge badge-indiv">Физлицо</span>`;
+}
+function rowClass(s) { return {approved:'row-approved',cancelled:'row-cancelled',pending:'row-pending',error:'row-pending'}[s]||''; }
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+async function init() {
+  const r = await fetch('/api/auth/me');
+  if (!r.ok) { location.href='/'; return; }
+  const me = await r.json();
+  $('nav-username').textContent = me.username;
+  if (me.isAdmin) $('admin-link').style.display='';
+  await Promise.all([loadNalogStatus(), loadSales(), loadTemplates()]);
+  setPreset('cur-month');
+}
+
+// ── Templates ─────────────────────────────────────────────────────────────────
+let templates = [];
+
+async function loadTemplates() {
+  const r = await fetch('/api/templates');
+  if (!r.ok) return;
+  templates = await r.json();
+  renderTemplates();
+}
+
+function renderTemplates() {
+  const chips = $('tpl-chips');
+  const empty = $('tpl-empty');
+  if (!templates.length) {
+    chips.style.display = 'none';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+  chips.style.display = '';
+  chips.innerHTML = templates.map(t => `
+    <div class="tpl-chip" onclick="applyTemplate(${t.id})" title="${esc(t.description||'')}">
+      <span class="tpl-chip-name">${esc(t.name)}</span>
+      <button class="tpl-chip-del" onclick="event.stopPropagation();deleteTpl(${t.id})" title="Удалить шаблон">&times;</button>
+    </div>`).join('');
+}
+
+function applyTemplate(id) {
+  const t = templates.find(x => x.id === id);
+  if (!t) return;
+  if (t.description) $('sale-description').value = t.description;
+  const isLegal = t.client_type === 'LEGAL_ENTITY';
+  document.querySelector(`input[name="client-type"][value="${t.client_type}"]`).checked = true;
+  $('legal-fields').classList.toggle('visible', isLegal);
+  $('sale-client-inn').value = t.client_inn || '';
+  $('sale-client-name').value = t.client_name || '';
+  updateTaxPreview();
+  $('sale-description').focus();
+}
+
+async function deleteTpl(id) {
+  const r = await fetch(`/api/templates/${id}`, { method: 'DELETE' });
+  if (r.ok) {
+    templates = templates.filter(t => t.id !== id);
+    renderTemplates();
+  }
+}
+
+$('save-tpl-btn').addEventListener('click', () => {
+  $('tpl-name-input').value = '';
+  $('tpl-save-error').style.display = 'none';
+  openOverlay('tpl-modal');
+  setTimeout(() => $('tpl-name-input').focus(), 80);
+});
+$('tpl-modal-close').addEventListener('click', () => closeOverlay('tpl-modal'));
+$('tpl-modal-dismiss').addEventListener('click', () => closeOverlay('tpl-modal'));
+$('tpl-modal').addEventListener('click', e => { if (e.target === $('tpl-modal')) closeOverlay('tpl-modal'); });
+
+$('tpl-save-confirm').addEventListener('click', async () => {
+  const name = $('tpl-name-input').value.trim();
+  $('tpl-save-error').style.display = 'none';
+  if (!name) { showAlert('tpl-save-error', 'Введите название шаблона'); return; }
+  const clientType = getClientType();
+  const body = {
+    name,
+    description: $('sale-description').value.trim() || null,
+    client_type: clientType,
+    client_inn: $('sale-client-inn').value.replace(/\D/g, '') || null,
+    client_name: $('sale-client-name').value.trim() || null
+  };
+  const btn = $('tpl-save-confirm'); btn.disabled = true; btn.textContent = 'Сохранение…';
+  try {
+    const r = await fetch('/api/templates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (r.ok) { closeOverlay('tpl-modal'); await loadTemplates(); }
+    else showAlert('tpl-save-error', d.error || 'Ошибка');
+  } catch { showAlert('tpl-save-error', 'Ошибка соединения'); }
+  finally { btn.disabled = false; btn.textContent = 'Сохранить'; }
+});
+
+// ── Nalog ────────────────────────────────────────────────────────────────────
+async function loadNalogStatus() {
+  const r = await fetch('/api/nalog/status'), d = await r.json();
+  nalogConnected = d.connected;
+  if (d.connected) {
+    $('nalog-connected').style.display=''; $('nalog-disconnected').style.display='none';
+    $('nalog-phone-display').textContent = fmtPhone(d.phone);
+  } else {
+    $('nalog-connected').style.display='none'; $('nalog-disconnected').style.display='';
+  }
+  $('sale-submit').disabled = !nalogConnected;
+}
+
+// ── Sales table ───────────────────────────────────────────────────────────────
+async function loadSales() {
+  const r = await fetch('/api/receipts');
+  renderSales(await r.json());
+}
+
+function renderSales(sales) {
+  $('sales-empty').style.display = sales.length?'none':'';
+  $('sales-table-wrap').style.display = sales.length?'':'none';
+  if (!sales.length) return;
+  const rate = s => s.client_type==='LEGAL_ENTITY' ? 0.06 : 0.04;
+  $('sales-tbody').innerHTML = sales.map(s => `
+    <tr class="${rowClass(s.status)}">
+      <td class="td-date">${fmtDate(s.created_at)}</td>
+      <td><div class="td-desc" title="${esc(s.description)}">${esc(s.description)}</div>
+          ${s.status==='cancelled'&&s.cancel_comment?`<div class="annulled-notice">${esc(s.cancel_comment)}</div>`:''}</td>
+      <td class="td-client">
+        ${clientBadge(s.client_type)}
+        ${s.client_name?`<div style="font-size:.72rem;color:var(--muted);margin-top:2px">${esc(s.client_name)}</div>`:''}
+        ${s.client_inn?`<div style="font-size:.7rem;color:var(--muted);font-family:var(--mono)">ИНН\u00a0${esc(s.client_inn)}</div>`:''}
+      </td>
+      <td class="td-amount">${fmtAmt(s.amount)}</td>
+      <td style="font-family:var(--mono);font-size:.78rem;color:var(--warning);white-space:nowrap">
+        ${s.status==='approved'?fmtAmt(fmtTax(s.amount,rate(s))):'—'}
+        <div style="font-size:.65rem;color:var(--muted)">${s.client_type==='LEGAL_ENTITY'?'6%':'4%'}</div>
+      </td>
+      <td>${badgeHTML(s.status)}</td>
+      <td class="td-actions">
+        ${s.status==='approved'&&s.has_png?`<a class="btn-blue-outline" href="/api/receipts/${s.id}/png" download>PNG</a>`:''}
+        ${s.status==='approved'?`<button class="btn btn-danger-outline" onclick="openCancelModal(${s.id})">Аннул.</button>`:''}
+        ${s.receipt_uuid?`<button class="btn btn-grey-sm" onclick="checkStatus(${s.id})">ФНС</button>`:''}
+        <button class="btn btn-grey-sm" onclick="deleteSale(${s.id})" title="Удалить">&times;</button>
+      </td>
+    </tr>`).join('');
+}
+
+// ── Client type toggle ────────────────────────────────────────────────────────
+document.querySelectorAll('input[name="client-type"]').forEach(r => {
+  r.addEventListener('change', () => {
+    const isLegal = r.value==='LEGAL_ENTITY';
+    $('legal-fields').classList.toggle('visible', isLegal);
+    updateTaxPreview();
+  });
+});
+
+function getClientType() { return document.querySelector('input[name="client-type"]:checked').value; }
+
+// ── Tax preview in form ───────────────────────────────────────────────────────
+$('sale-amount').addEventListener('input', updateTaxPreview);
+
+function updateTaxPreview() {
+  const amount = parseFloat($('sale-amount').value)||0;
+  const rate = getClientType()==='LEGAL_ENTITY' ? 0.06 : 0.04;
+  const pct = rate===0.06?'6%':'4%';
+  if (amount > 0) {
+    $('tax-preview').style.display='';
+    $('tax-preview-value').textContent = fmtAmt(Math.round(amount*rate*100)/100);
+    $('tax-preview-rate').textContent = `(${pct})`;
+  } else {
+    $('tax-preview').style.display='none';
+  }
+}
+
+// ── Create sale ───────────────────────────────────────────────────────────────
+$('sale-submit').addEventListener('click', async () => {
+  const desc = $('sale-description').value.trim();
+  const amount = parseFloat($('sale-amount').value);
+  const clientType = getClientType();
+  const clientInn = $('sale-client-inn').value.replace(/\D/g,'');
+  const clientName = $('sale-client-name').value.trim();
+  $('sale-error').style.display='none'; $('sale-success').style.display='none';
+
+  if (!desc) { showAlert('sale-error','Укажите описание'); return; }
+  if (!amount||amount<=0) { showAlert('sale-error','Укажите корректную сумму'); return; }
+  if (clientType==='LEGAL_ENTITY') {
+    if (!clientInn||!(clientInn.length===10||clientInn.length===12)) { showAlert('sale-error','ИНН должен содержать 10 или 12 цифр'); return; }
+    if (!clientName) { showAlert('sale-error','Укажите название организации'); return; }
+  }
+
+  const btn = $('sale-submit');
+  btn.disabled=true; btn.textContent='Формирование…';
+  try {
+    const r = await fetch('/api/receipts',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({description:desc,amount,client_type:clientType,client_inn:clientInn,client_name:clientName})});
+    const d = await r.json();
+    if (r.ok) {
+      showAlert('sale-success','Чек успешно выбит');
+      $('sale-description').value=''; $('sale-amount').value='';
+      $('sale-client-inn').value=''; $('sale-client-name').value='';
+      $('tax-preview').style.display='none';
+      await loadSales(); loadTax();
+    } else showAlert('sale-error', d.error||'Ошибка');
+  } catch { showAlert('sale-error','Ошибка соединения'); }
+  finally { btn.disabled=!nalogConnected; btn.textContent='Выбить чек'; }
+});
+
+// ── Tax report ────────────────────────────────────────────────────────────────
+function setPreset(preset) {
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.toggle('active',b.dataset.preset===preset));
+  const now = new Date(), y=now.getFullYear(), m=now.getMonth();
+  let from, to;
+  if (preset==='cur-month') {
+    from=`${y}-${String(m+1).padStart(2,'0')}-01`;
+    to=new Date(y,m+1,0).toISOString().slice(0,10);
+  } else if (preset==='prev-month') {
+    const pm=new Date(y,m,0);
+    from=`${pm.getFullYear()}-${String(pm.getMonth()+1).padStart(2,'0')}-01`;
+    to=pm.toISOString().slice(0,10);
+  } else if (preset==='cur-quarter') {
+    const q=Math.floor(m/3), qm=q*3;
+    from=`${y}-${String(qm+1).padStart(2,'0')}-01`;
+    to=new Date(y,qm+3,0).toISOString().slice(0,10);
+  } else if (preset==='cur-year') {
+    from=`${y}-01-01`; to=`${y}-12-31`;
+  }
+  $('tax-from').value=from; $('tax-to').value=to;
+  loadTax();
+}
+
+document.querySelectorAll('.preset-btn').forEach(b => {
+  b.addEventListener('click', () => setPreset(b.dataset.preset));
+});
+
+['tax-from','tax-to'].forEach(id => {
+  $(id).addEventListener('change', () => {
+    document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+    loadTax();
+  });
+});
+
+async function loadTax() {
+  const from=$('tax-from').value, to=$('tax-to').value;
+  if (!from||!to) return;
+  const r = await fetch(`/api/receipts/tax?from=${from}&to=${to}`);
+  const d = await r.json();
+  if (!r.ok) { $('tax-result').innerHTML=`<div class="tax-empty">${esc(d.error)}</div>`; return; }
+  renderTax(d);
+}
+
+function renderTax(d) {
+  const hasSales = d.total_sales > 0;
+  if (!hasSales) {
+    $('tax-result').innerHTML=`<div class="tax-empty">За выбранный период нет одобренных продаж</div>`;
+    return;
+  }
+  $('tax-result').innerHTML=`
+    <div class="tax-breakdown">
+      <div class="tax-item">
+        <div class="tax-item-label">Физлица (4%)</div>
+        <div class="tax-item-sales">${fmtAmt(d.individual.total)}</div>
+        <div class="tax-item-tax">Налог: ${fmtAmt(d.individual.tax)}</div>
+        <div class="tax-item-rate">${d.individual.count} продаж</div>
+      </div>
+      <div class="tax-item">
+        <div class="tax-item-label">Юрлица / ИП (6%)</div>
+        <div class="tax-item-sales">${fmtAmt(d.legal.total)}</div>
+        <div class="tax-item-tax">Налог: ${fmtAmt(d.legal.tax)}</div>
+        <div class="tax-item-rate">${d.legal.count} продаж</div>
+      </div>
+    </div>
+    <div class="tax-total">
+      <div>
+        <div class="tax-total-label">Итого налог к уплате</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:2px">Выручка: ${fmtAmt(d.total_sales)}</div>
+      </div>
+      <div class="tax-total-value">${fmtAmt(d.total_tax)}</div>
+    </div>`;
+}
+
+// ── Cancel modal ──────────────────────────────────────────────────────────────
+function openCancelModal(id) {
+  cancelTargetId=id; $('cancel-error').style.display='none';
+  document.querySelector('input[name="cancel-reason"][value="ERROR"]').checked=true;
+  openOverlay('cancel-modal');
+}
+$('cancel-confirm-btn').addEventListener('click', async () => {
+  const reason=document.querySelector('input[name="cancel-reason"]:checked').value;
+  $('cancel-error').style.display='none';
+  const btn=$('cancel-confirm-btn'); btn.disabled=true; btn.textContent='Аннулирование…';
+  try {
+    const r=await fetch(`/api/receipts/${cancelTargetId}/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});
+    const d=await r.json();
+    if (r.ok) { closeOverlay('cancel-modal'); await loadSales(); loadTax(); }
+    else showAlert('cancel-error',d.error||'Ошибка');
+  } catch { showAlert('cancel-error','Ошибка соединения'); }
+  finally { btn.disabled=false; btn.textContent='Аннулировать'; }
+});
+$('cancel-modal-close').addEventListener('click',()=>closeOverlay('cancel-modal'));
+$('cancel-modal-dismiss').addEventListener('click',()=>closeOverlay('cancel-modal'));
+
+// ── Status modal ──────────────────────────────────────────────────────────────
+async function checkStatus(id) {
+  $('status-content').style.display='none'; $('status-error').style.display='none';
+  $('status-loading').style.display=''; openOverlay('status-modal');
+  try {
+    const r=await fetch(`/api/receipts/${id}/status`), d=await r.json();
+    $('status-loading').style.display='none';
+    if (!r.ok) { showAlert('status-error',d.error||'Ошибка'); return; }
+    const info=d.fns_data||{}, svc=info.services?.[0]||{};
+    const FNS_STATUSES = {
+      'APPROVED':  'Одобрен',
+      'CANCEL':    'Аннулирован',
+      'PENDING':   'На проверке',
+      'WAIT':      'Ожидает подтверждения',
+      'NEW':       'Новый',
+      'REJECTED':  'Отклонён',
+      'INVALID':   'Недействителен',
+      'EXPIRED':   'Истёк срок',
+      'ERROR':     'Ошибка ФНС',
+    };
+    const LOCAL_STATUSES = { approved:'Одобрен', cancelled:'Аннулирован', pending:'Ожидание', error:'Ошибка' };
+    const rawStatus = info.status || '';
+    const statusText = FNS_STATUSES[rawStatus] || LOCAL_STATUSES[d.local_status] || rawStatus || '—';
+    const statusColor = {
+      'APPROVED':'var(--success)', 'CANCEL':'var(--danger)', 'REJECTED':'var(--danger)',
+      'PENDING':'var(--warning)', 'WAIT':'var(--warning)', 'NEW':'var(--muted2)'
+    }[rawStatus] || 'var(--muted2)';
+    $('st-status').textContent = statusText;
+    $('st-status').style.color = statusColor;
+    $('st-amount').textContent = info.totalAmount?fmtAmt(info.totalAmount):'—';
+    $('st-date').textContent = info.operationTime?fmtDate(info.operationTime):'—';
+    $('st-name').textContent = svc.name||'—';
+    $('st-uuid').textContent = info.approvedReceiptUuid||info.receiptUuid||'—';
+    $('status-content').style.display=''; await loadSales();
+  } catch { $('status-loading').style.display='none'; showAlert('status-error','Ошибка запроса'); }
+}
+$('status-modal-close').addEventListener('click',()=>closeOverlay('status-modal'));
+
+// ── Delete ────────────────────────────────────────────────────────────────────
+async function deleteSale(id) {
+  if (!confirm('Удалить запись?')) return;
+  if ((await fetch(`/api/receipts/${id}`,{method:'DELETE'})).ok) { await loadSales(); loadTax(); }
+}
+
+// ── Logout ────────────────────────────────────────────────────────────────────
+$('logout-btn').addEventListener('click', async () => { await fetch('/api/auth/logout',{method:'POST'}); location.href='/'; });
+
+// ── Nalog connect/disconnect ──────────────────────────────────────────────────
+$('nalog-connect-btn').addEventListener('click', () => {
+  $('nalog-phone-input').value=''; $('sms-code-input').value='';
+  $('sms-start-error').style.display='none'; $('sms-verify-error').style.display='none';
+  showStep('step-phone'); openOverlay('nalog-modal');
+});
+$('nalog-disconnect-btn').addEventListener('click', async () => {
+  if (!confirm('Отключить учётную запись ФНС?')) return;
+  await fetch('/api/nalog/disconnect',{method:'POST'}); await loadNalogStatus();
+});
+$('nalog-modal-close').addEventListener('click',()=>closeOverlay('nalog-modal'));
+$('send-sms-btn').addEventListener('click', async () => {
+  const phone=$('nalog-phone-input').value.trim(); $('sms-start-error').style.display='none';
+  if (!phone) { showAlert('sms-start-error','Введите номер'); return; }
+  const btn=$('send-sms-btn'); btn.disabled=true; btn.textContent='Отправка…';
+  try {
+    const r=await fetch('/api/nalog/phone-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})});
+    const d=await r.json();
+    if (r.ok) { showStep('step-code'); setTimeout(()=>$('sms-code-input').focus(),80); }
+    else showAlert('sms-start-error',d.error||'Ошибка');
+  } catch { showAlert('sms-start-error','Ошибка соединения'); }
+  finally { btn.disabled=false; btn.textContent='Получить SMS-код'; }
+});
+$('verify-sms-btn').addEventListener('click', async () => {
+  const phone=$('nalog-phone-input').value.trim(), code=$('sms-code-input').value.trim();
+  $('sms-verify-error').style.display='none';
+  if (!code) { showAlert('sms-verify-error','Введите код'); return; }
+  const btn=$('verify-sms-btn'); btn.disabled=true; btn.textContent='Проверка…';
+  try {
+    const r=await fetch('/api/nalog/phone-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,code})});
+    const d=await r.json();
+    if (r.ok) { closeOverlay('nalog-modal'); await loadNalogStatus(); }
+    else showAlert('sms-verify-error',d.error||'Неверный код');
+  } catch { showAlert('sms-verify-error','Ошибка соединения'); }
+  finally { btn.disabled=false; btn.textContent='Подтвердить'; }
+});
+$('back-phone-btn').addEventListener('click',()=>showStep('step-phone'));
+$('sms-code-input').addEventListener('input',function(){ if(this.value.replace(/\D/g,'').length===6) $('verify-sms-btn').click(); });
+
+['nalog-modal','cancel-modal','status-modal'].forEach(id=>{
+  $(id).addEventListener('click',e=>{ if(e.target===$(id)) closeOverlay(id); });
+});
+
+init();
+</script>
+</body>
+</html>

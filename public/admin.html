@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЧЕК — Управление</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080D16; --surface: #0E1420; --card: #111827;
+  --border: #1F2D3D; --border2: #2A3A4E;
+  --text: #E2E8F0; --muted: #5B7080; --muted2: #94A3B8;
+  --primary: #3B82F6; --primary-d: #2563EB;
+  --success: #10B981; --danger: #EF4444; --warning: #F59E0B;
+  --font: 'DM Sans', sans-serif; --mono: 'JetBrains Mono', monospace;
+  --brand: 'Syne', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh;
+  background-image: radial-gradient(circle at 75% 30%, rgba(59,130,246,.04) 0%, transparent 45%);
+}
+
+/* ── Navbar ──────────────────────────────────────────────────────────────── */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 100;
+  background: rgba(11,17,27,.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 28px; gap: 10px;
+}
+.navbar-brand {
+  font-family: var(--brand); font-size: 1.25rem; font-weight: 800;
+  letter-spacing: .18em; color: #F8FAFC; margin-right: auto; position: relative;
+}
+.navbar-brand::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, var(--primary), transparent);
+}
+.nav-section { font-size: .75rem; color: var(--muted); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.nav-btn {
+  font-family: var(--font); font-size: .78rem; font-weight: 500;
+  background: transparent; border: 1px solid var(--border2); border-radius: 6px;
+  padding: 6px 14px; color: var(--muted2); cursor: pointer; transition: all .15s;
+  text-decoration: none; display: inline-flex; align-items: center;
+}
+.nav-btn:hover { background: rgba(255,255,255,.05); color: var(--text); border-color: var(--muted); }
+
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+.main {
+  margin-top: 56px; padding: 24px;
+  max-width: 900px; margin-left: auto; margin-right: auto;
+  display: flex; flex-direction: column; gap: 18px;
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.card-head {
+  padding: 14px 20px 12px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title { font-size: .67rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.card-body { padding: 20px; }
+
+/* ── Two-col inside card ─────────────────────────────────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two-col.three { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 600px) {
+  .two-col, .two-col.three { grid-template-columns: 1fr; }
+}
+
+/* ── Form elements ───────────────────────────────────────────────────────── */
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field-label {
+  font-size: .68rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--muted);
+}
+input[type=text], input[type=password] {
+  background: rgba(0,0,0,.35); border: 1px solid var(--border2); border-radius: 7px;
+  padding: 10px 13px; color: var(--text); font-size: .88rem; font-family: var(--font);
+  outline: none; transition: border-color .15s, box-shadow .15s; width: 100%;
+}
+input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+input::placeholder { color: var(--muted); }
+
+.checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.checkbox-row input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
+.checkbox-row span { font-size: .83rem; color: var(--muted2); cursor: pointer; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn {
+  font-family: var(--font); font-size: .83rem; font-weight: 600;
+  border-radius: 7px; padding: 9px 18px; cursor: pointer; border: none;
+  transition: all .15s; display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; letter-spacing: .01em; white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-d); }
+.btn-primary:disabled { background: var(--border2); color: var(--muted); cursor: not-allowed; }
+.btn-ghost { background: transparent; color: var(--muted2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: rgba(255,255,255,.04); color: var(--text); border-color: var(--muted); }
+
+.btn-sm { font-size: .75rem; padding: 5px 12px; border-radius: 6px; }
+.btn-danger-sm {
+  background: transparent; border: 1px solid rgba(239,68,68,.3);
+  border-radius: 6px; padding: 5px 10px; color: #FCA5A5;
+  font-size: .75rem; font-family: var(--font); cursor: pointer; transition: all .15s;
+}
+.btn-danger-sm:hover { background: rgba(239,68,68,.08); border-color: var(--danger); }
+.btn-danger-sm:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ── Alerts ──────────────────────────────────────────────────────────────── */
+.alert { display: none; border-radius: 7px; padding: 8px 12px; font-size: .79rem; margin-top: 10px; }
+.alert-error { background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.25); color: #FCA5A5; }
+.alert-success { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.25); color: #6EE7B7; }
+
+/* ── Table ───────────────────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 10px 14px; text-align: left; font-size: .65rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+tbody td {
+  padding: 10px 14px; font-size: .83rem; color: var(--muted2);
+  border-bottom: 1px solid rgba(31,45,61,.7); vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+.badge-admin { background: rgba(16,185,129,.1); color: #34D399; border: 1px solid rgba(16,185,129,.2); padding: 2px 8px; border-radius: 4px; font-size: .68rem; font-weight: 600; }
+.badge-user  { background: rgba(100,116,139,.1); color: #94A3B8; border: 1px solid rgba(100,116,139,.2); padding: 2px 8px; border-radius: 4px; font-size: .68rem; font-weight: 600; }
+
+.td-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.td-username { color: var(--text); font-weight: 500; }
+.td-date { font-size: .75rem; color: var(--muted); }
+
+.empty-row td { text-align: center; color: var(--muted); padding: 32px; font-size: .85rem; }
+
+/* ── Divider ─────────────────────────────────────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ── My account ──────────────────────────────────────────────────────────── */
+.account-info { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.account-avatar {
+  width: 40px; height: 40px; border-radius: 8px;
+  background: linear-gradient(135deg, #1D4ED8, #7C3AED);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--brand); font-weight: 700; font-size: .9rem; color: #fff;
+  flex-shrink: 0;
+}
+.account-name { font-size: .95rem; font-weight: 600; color: var(--text); }
+.account-role { font-size: .72rem; color: var(--muted); margin-top: 1px; }
+
+/* ── Overlay / Modal ─────────────────────────────────────────────────────── */
+.overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.75); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; animation: fadeIn .15s ease; }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+
+.modal {
+  background: var(--card); border: 1px solid var(--border2); border-radius: 12px;
+  padding: 28px; width: 100%; max-width: 380px; position: relative;
+  animation: slideUp .18s ease; box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+@keyframes slideUp { from { transform: translateY(12px); opacity:0 } to { transform:none; opacity:1 } }
+
+.modal-close {
+  position: absolute; top: 14px; right: 16px;
+  background: none; border: none; color: var(--muted);
+  font-size: 1.2rem; cursor: pointer; padding: 2px 6px; line-height: 1;
+  border-radius: 4px; transition: color .15s;
+}
+.modal-close:hover { color: var(--text); }
+.modal-title { font-size: .95rem; font-weight: 600; color: #F8FAFC; margin-bottom: 6px; }
+.modal-sub { font-size: .78rem; color: var(--muted); margin-bottom: 20px; }
+.modal .field { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <span class="navbar-brand">ЧЕК</span>
+  <span class="nav-section">Управление</span>
+  <a href="/dashboard" class="nav-btn">Рабочий стол</a>
+  <button class="nav-btn" id="logout-btn">Выйти</button>
+</nav>
+
+<div class="main">
+
+  <!-- ── My account ─────────────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">Мой аккаунт</span>
+    </div>
+    <div class="card-body">
+      <div class="account-info">
+        <div class="account-avatar" id="my-avatar"></div>
+        <div>
+          <div class="account-name" id="my-username"></div>
+          <div class="account-role">Администратор</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:14px;font-weight:500">Смена пароля</div>
+      <div class="two-col.three" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end">
+        <div class="field">
+          <label class="field-label">Текущий пароль</label>
+          <input type="password" id="my-current" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="field">
+          <label class="field-label">Новый пароль</label>
+          <input type="password" id="my-new" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label class="field-label">Повтор</label>
+          <input type="password" id="my-confirm" placeholder="••••••••" autocomplete="new-password">
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn btn-primary btn-sm" id="my-pass-btn">Сохранить пароль</button>
+      </div>
+      <div class="alert alert-error" id="my-pass-error"></div>
+      <div class="alert alert-success" id="my-pass-success"></div>
+    </div>
+  </div>
+
+  <!-- ── Users ──────────────────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">Пользователи</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Имя пользователя</th>
+            <th>Роль</th>
+            <th>Дата создания</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Add user ───────────────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">Добавить пользователя</span>
+    </div>
+    <div class="card-body">
+      <div class="two-col" style="align-items:end;gap:14px">
+        <div class="field">
+          <label class="field-label">Имя пользователя</label>
+          <input type="text" id="new-username" placeholder="Введите имя">
+        </div>
+        <div class="field">
+          <label class="field-label">Пароль</label>
+          <input type="password" id="new-password" placeholder="Введите пароль" autocomplete="new-password">
+        </div>
+      </div>
+      <div class="checkbox-row" style="margin-top:12px">
+        <input type="checkbox" id="new-is-admin">
+        <span>Права администратора</span>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn btn-primary" id="add-user-btn">Добавить пользователя</button>
+      </div>
+      <div class="alert alert-error" id="add-error"></div>
+      <div class="alert alert-success" id="add-success"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal: change other user's password ────────────────────────────────── -->
+<div class="overlay" id="cp-modal">
+  <div class="modal">
+    <button class="modal-close" id="cp-modal-close">&times;</button>
+    <div class="modal-title">Смена пароля</div>
+    <div class="modal-sub">Пользователь: <strong id="cp-target-name" style="color:var(--text)"></strong></div>
+    <div class="field" style="margin-bottom:12px">
+      <label class="field-label">Новый пароль</label>
+      <input type="password" id="cp-new" placeholder="Введите новый пароль" autocomplete="new-password">
+    </div>
+    <div class="field" style="margin-bottom:16px">
+      <label class="field-label">Повтор пароля</label>
+      <input type="password" id="cp-confirm" placeholder="Повторите пароль" autocomplete="new-password">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" style="flex:1" id="cp-cancel">Отмена</button>
+      <button class="btn btn-primary" style="flex:1" id="cp-save">Сохранить</button>
+    </div>
+    <div class="alert alert-error" id="cp-error"></div>
+    <div class="alert alert-success" id="cp-success"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentUserId = null;
+let cpTargetId = null;
+
+function fmtDate(s) { return new Date(s).toLocaleDateString('ru-RU'); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showAlert(id, msg) { $(id).textContent = msg; $(id).style.display = ''; }
+
+async function init() {
+  const r = await fetch('/api/auth/me');
+  if (!r.ok) { location.href='/'; return; }
+  const me = await r.json();
+  if (!me.isAdmin) { location.href='/dashboard'; return; }
+  currentUserId = me.id;
+  $('my-username').textContent = me.username;
+  $('my-avatar').textContent = me.username[0].toUpperCase();
+  await loadUsers();
+}
+
+async function loadUsers() {
+  const r = await fetch('/api/admin/users');
+  const users = await r.json();
+  const tbody = $('users-tbody');
+  if (!users.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Пользователи не найдены</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td class="td-username">${esc(u.username)}</td>
+      <td>${u.is_admin ? '<span class="badge-admin">Администратор</span>' : '<span class="badge-user">Пользователь</span>'}</td>
+      <td class="td-date">${fmtDate(u.created_at)}</td>
+      <td class="td-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openCp(${u.id},'${esc(u.username)}')">Сменить пароль</button>
+        <button class="btn-danger-sm" onclick="deleteUser(${u.id})" ${u.id===currentUserId?'disabled title="Нельзя удалить себя"':''}>Удалить</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ── Own password ──────────────────────────────────────────────────────────────
+$('my-pass-btn').addEventListener('click', async () => {
+  const cur = $('my-current').value, nw = $('my-new').value, conf = $('my-confirm').value;
+  $('my-pass-error').style.display='none'; $('my-pass-success').style.display='none';
+  if (!cur||!nw||!conf) { showAlert('my-pass-error','Заполните все поля'); return; }
+  if (nw!==conf) { showAlert('my-pass-error','Пароли не совпадают'); return; }
+  if (nw.length<4) { showAlert('my-pass-error','Минимум 4 символа'); return; }
+  const btn=$('my-pass-btn'); btn.disabled=true;
+  try {
+    const r = await fetch('/api/auth/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password:cur,new_password:nw})});
+    const d = await r.json();
+    if (r.ok) { showAlert('my-pass-success','Пароль изменён'); $('my-current').value=''; $('my-new').value=''; $('my-confirm').value=''; }
+    else showAlert('my-pass-error', d.error||'Ошибка');
+  } catch { showAlert('my-pass-error','Ошибка соединения'); }
+  finally { btn.disabled=false; }
+});
+
+// ── Change other user's password modal ────────────────────────────────────────
+function openCp(id, name) {
+  cpTargetId = id;
+  $('cp-target-name').textContent = name;
+  $('cp-new').value=''; $('cp-confirm').value='';
+  $('cp-error').style.display='none'; $('cp-success').style.display='none';
+  $('cp-modal').classList.add('open');
+}
+
+$('cp-modal-close').addEventListener('click', () => $('cp-modal').classList.remove('open'));
+$('cp-cancel').addEventListener('click', () => $('cp-modal').classList.remove('open'));
+$('cp-modal').addEventListener('click', e => { if(e.target===$('cp-modal')) $('cp-modal').classList.remove('open'); });
+
+$('cp-save').addEventListener('click', async () => {
+  const nw=$('cp-new').value, conf=$('cp-confirm').value;
+  $('cp-error').style.display='none'; $('cp-success').style.display='none';
+  if (!nw||!conf) { showAlert('cp-error','Заполните оба поля'); return; }
+  if (nw!==conf) { showAlert('cp-error','Пароли не совпадают'); return; }
+  if (nw.length<4) { showAlert('cp-error','Минимум 4 символа'); return; }
+  const btn=$('cp-save'); btn.disabled=true;
+  try {
+    const r = await fetch(`/api/auth/admin/users/${cpTargetId}/password`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({new_password:nw})});
+    const d = await r.json();
+    if (r.ok) { showAlert('cp-success','Пароль изменён'); $('cp-new').value=''; $('cp-confirm').value=''; }
+    else showAlert('cp-error', d.error||'Ошибка');
+  } catch { showAlert('cp-error','Ошибка соединения'); }
+  finally { btn.disabled=false; }
+});
+
+// ── Add user ──────────────────────────────────────────────────────────────────
+$('add-user-btn').addEventListener('click', async () => {
+  const username=$('new-username').value.trim(), password=$('new-password').value;
+  const is_admin=$('new-is-admin').checked;
+  $('add-error').style.display='none'; $('add-success').style.display='none';
+  if (!username||!password) { showAlert('add-error','Заполните все поля'); return; }
+  const btn=$('add-user-btn'); btn.disabled=true;
+  try {
+    const r = await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,is_admin})});
+    const d = await r.json();
+    if (r.ok) {
+      showAlert('add-success',`Пользователь «${username}» создан`);
+      $('new-username').value=''; $('new-password').value=''; $('new-is-admin').checked=false;
+      await loadUsers();
+    } else showAlert('add-error', d.error||'Ошибка');
+  } catch { showAlert('add-error','Ошибка соединения'); }
+  finally { btn.disabled=false; }
+});
+
+// ── Delete user ───────────────────────────────────────────────────────────────
+async function deleteUser(id) {
+  if (!confirm('Удалить пользователя и все его данные?')) return;
+  const r = await fetch(`/api/admin/users/${id}`,{method:'DELETE'});
+  if (r.ok) await loadUsers();
+  else { const d=await r.json(); alert(d.error||'Ошибка'); }
+}
+
+// ── Logout ────────────────────────────────────────────────────────────────────
+$('logout-btn').addEventListener('click', async () => {
+  await fetch('/api/auth/logout',{method:'POST'}); location.href='/';
+});
+
+init();
+</script>
+</body>
+</html>

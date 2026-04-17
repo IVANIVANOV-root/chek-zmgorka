@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вход — ЧЕК</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: #0F172A;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #E2E8F0;
+  }
+
+  .card {
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+  }
+
+  .brand {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .brand-name {
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #F1F5F9;
+  }
+
+  .brand-sub {
+    font-size: 0.8rem;
+    color: #64748B;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .divider {
+    height: 1px;
+    background: #334155;
+    margin: 0 0 28px;
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  input {
+    width: 100%;
+    background: #0F172A;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: #E2E8F0;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  input:focus { border-color: #3B82F6; }
+  input::placeholder { color: #475569; }
+
+  .btn-primary {
+    width: 100%;
+    background: #3B82F6;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover { background: #2563EB; }
+  .btn-primary:active { background: #1D4ED8; }
+
+  .error-msg {
+    display: none;
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #FCA5A5;
+    font-size: 0.85rem;
+    margin-top: 14px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <div class="brand-name">ЧЕК</div>
+    <div class="brand-sub">Сервис формирования чеков<br>самозанятого</div>
+  </div>
+  <div class="divider"></div>
+  <form id="login-form">
+    <div class="field">
+      <label>Имя пользователя</label>
+      <input type="text" id="username" autocomplete="username" placeholder="Введите имя пользователя">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input type="password" id="password" autocomplete="current-password" placeholder="Введите пароль">
+    </div>
+    <button type="submit" class="btn-primary">Войти</button>
+    <div class="error-msg" id="error-msg"></div>
+  </form>
+</div>
+
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  const errEl = document.getElementById('error-msg');
+  errEl.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Вход...';
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      window.location.href = '/dashboard';
+    } else {
+      errEl.textContent = data.error || 'Ошибка входа';
+      errEl.style.display = 'block';
+    }
+  } catch {
+    errEl.textContent = 'Ошибка соединения с сервером';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Войти';
+  }
+});
+</script>
+</body>
+</html>
